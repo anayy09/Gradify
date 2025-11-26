@@ -1,0 +1,74 @@
+[
+  {
+    "suite": "AI Service Health",
+    "name": "Health Check",
+    "passed": true,
+    "error": null
+  },
+  {
+    "suite": "AI Service Health",
+    "name": "API Documentation",
+    "passed": true,
+    "error": null
+  },
+  {
+    "suite": "AI Service Endpoints",
+    "name": "Generate Embedding",
+    "passed": false,
+    "error": "Status: 404"
+  },
+  {
+    "suite": "AI Service Endpoints",
+    "name": "Text Analysis",
+    "passed": false,
+    "error": "Status: 404"
+  },
+  {
+    "suite": "Backend Integration",
+    "name": "Backend Health",
+    "passed": false,
+    "error": "Status: 404"
+  },
+  {
+    "suite": "Authentication",
+    "name": "Test Token Available",
+    "passed": false,
+    "error": "No TEST_JWT_TOKEN provided in environment"
+  },
+  {
+    "suite": "Research Analysis",
+    "name": "Research Paper Analysis",
+    "passed": false,
+    "error": "No auth token available"
+  },
+  {
+    "suite": "Project Analysis",
+    "name": "Repository Analysis",
+    "passed": false,
+    "error": "No auth token available"
+  },
+  {
+    "suite": "AI Suggestions",
+    "name": "Get AI Suggestions",
+    "passed": false,
+    "error": "No auth token available"
+  },
+  {
+    "suite": "Embeddings",
+    "name": "Similarity Search",
+    "passed": false,
+    "error": "Failed to generate embedding: 404"
+  },
+  {
+    "suite": "External APIs",
+    "name": "Academic Paper Search",
+    "passed": false,
+    "error": "Status: 404"
+  },
+  {
+    "suite": "External APIs",
+    "name": "Trending Technologies",
+    "passed": false,
+    "error": "Status: 404"
+  }
+]

@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  # AI Service
+  ai-service:
+    build: ./ai_service
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql://gradify_user:gradify_pass@db:5432/gradify_ai
+      - REDIS_URL=redis://redis:6379
+      - UF_API_BASE_URL=${UF_API_BASE_URL}
+      - UF_API_KEY=${UF_API_KEY}
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - LOG_LEVEL=INFO
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./ai_service/logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Main Backend
+  backend:
+    build: ./gradify-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgresql://gradify_user:gradify_pass@db:5432/gradify
+      - AI_SERVICE_URL=http://ai-service:8001
+      - JWT_SECRET=${JWT_SECRET}
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - db
+      - redis
+      - ai-service
+    restart: unless-stopped
+
+  # Frontend
+  frontend:
+    build: ./gradify-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8080
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # PostgreSQL Database
+  db:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_DB: gradify
+      POSTGRES_USER: gradify_user
+      POSTGRES_PASSWORD: gradify_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+  # Nginx Reverse Proxy (Optional)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - frontend
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
